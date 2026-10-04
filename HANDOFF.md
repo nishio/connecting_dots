@@ -4,6 +4,7 @@
 `/Users/nishio/connecting-dot-design`（LLM Wiki、非git）。本 repo は実装（git）。
 
 ## 現在地（TL;DR）
+- **★第三者認定・所属の Dot 化＋CV View（2026-10-05、未デプロイ）**: history-ja「受賞・資格など」節と学振などの所属を移行し、成蹊大学（聴講 2018-04／寄付講座登壇 2019-11-14）も追加して計 **97 Dot / 8 Story**。kind に `award`/`credential` を追加（スーパークリエータ・博士・MOT を credential に再分類）。新 Story `story-cv.json`（学歴・学位／所属・職歴／資格・認定／受賞）。設計: connecting-dot-design `decisions/third-party-attestation-and-cv-view.md`。**デプロイは西尾の判断待ち**（再配信手順どおり、llms.txt は自セクションのみ更新）。
 - 設計は closed。`build.py` v0 が end-to-end で動作。
 - **★自己紹介 Dot の本移行 完了**（2026-08-01）。5 facet Story すべて Dot 化・Story 化済み: **highdim**(7)／**mentoring**(14)／**intellectual-production**(9)／**broadlistening**(8)／**plurality**(新規0=全再利用)。＋素経歴の孤児 Dot 3件。現在 **76 Dot / 7 Story**（facet 5本＋既存 Plurality 運用史 2本）、build 動作確認済み。やり方は下記「移行プレイブック」。
 - **フラットプールの実効**: テーマ間 Dot 共有 13件。plurality-facet は**新規 Dot ゼロ**で、既存 Dot 7件を『西尾個人の関与』という別 View（別 caption）で再編集しただけ＝flatness-is-view-resolution / relationships-as-edits の実証。Story A/C が『プロジェクト運用史 View』なら plurality-facet は『個人関与史 View』。

@@ -796,7 +796,7 @@
       "id": "2003-super-creator-certification",
       "date": "2003-07",
       "event": "IPA未踏ユース事業でスーパークリエータに認定",
-      "kind": "decision",
+      "kind": "credential",
       "entities": [
         "IPA未踏ユース"
       ],
@@ -846,7 +846,7 @@
       "id": "2006-03-phd-science",
       "date": "2006-03",
       "event": "奈良先端科学技術大学院大学（NAIST）で博士（理学）を取得（24歳）",
-      "kind": "education",
+      "kind": "credential",
       "entities": [
         "NAIST"
       ],
@@ -1656,7 +1656,7 @@
       "id": "2014-09-mot-degree",
       "date": "2014-09",
       "event": "東京工業大学で技術経営修士（専門職, MOT）を取得",
-      "kind": "education",
+      "kind": "credential",
       "entities": [
         "東京工業大学"
       ],
@@ -1838,6 +1838,327 @@
       ],
       "verifiability": "external",
       "notes": "ソースコードは Google Code (code.google.com/p/muroto) で公開。2011年12月には改良版MUROTO技術を用いたテーブル型モニター向けフィギュア操作シューティングゲームを、未踏で知り合った仲間（久池井淳・上田真史・中山心太）とトレジャーフェスタ2011（東京ビッグサイト）で展示すると告知した。"
+    },
+    {
+      "id": "2018-04-seikei-civil-law-auditing",
+      "date": "2018-04",
+      "event": "成蹊大学法学部で聴講生として塩澤一洋教授の民法IIを半期受講",
+      "kind": "education",
+      "entities": [
+        "成蹊大学",
+        "塩澤一洋"
+      ],
+      "tags": [
+        "profile",
+        "learning",
+        "law"
+      ],
+      "refs": [],
+      "cosense_refs": [
+        "聴講生・科目等履修生申し込み体験記",
+        "塩澤先生の授業の体験記",
+        "エンジニアの知的生産術と体育型授業"
+      ],
+      "verifiability": "internal-only",
+      "notes": "身分は聴講生（2026-10 西尾確認。申込時は科目等履修生も検討）。2018-02 MITOU Demo Day で塩澤教授に相談し民法IIに決定。授業スタイル（1分間シンキングタイム等）を自分の講演に取り入れたきっかけ（BPStudy 2018-11 で本人談）。孤児 Dot。"
+    },
+    {
+      "id": "2019-11-14-seikei-it-and-rules-lecture",
+      "date": "2019-11-14",
+      "event": "成蹊大学 武蔵野市寄付講座「ITとルールの今・未来」（コーディネーター 塩澤一洋）で「ITの進歩が引き起こす働き方のルールの変化」を講義",
+      "kind": "act",
+      "entities": [
+        "成蹊大学",
+        "塩澤一洋",
+        "武蔵野市"
+      ],
+      "tags": [
+        "profile",
+        "talk",
+        "teamwork"
+      ],
+      "refs": [],
+      "cosense_refs": [
+        "2019年度武蔵野市寄付講座「ITとルールの今・未来」",
+        "ITの進歩が引き起こす働き方のルールの変化",
+        "ドラフト:ITの変化が引き起こす働き方のルールの変化"
+      ],
+      "verifiability": "internal-only",
+      "notes": "登壇は西尾確認（2026-10）。対象は法学部中心の全学部学生＋武蔵野市民。講演で1分間シンキングタイム＋Scrapbox での質問収集を採用。2018-04 の聴講からの縁。孤児 Dot。"
+    },
+    {
+      "id": "2000-04-kyoto-univ-entry",
+      "date": "2000-04",
+      "event": "京都大学工学部情報学科に入学",
+      "kind": "education",
+      "entities": [
+        "京都大学"
+      ],
+      "tags": [
+        "profile",
+        "cv"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html"
+      ],
+      "cosense_refs": [],
+      "verifiability": "external",
+      "notes": "一次ソース history-ja.html。"
+    },
+    {
+      "id": "2003-04-naist-masters",
+      "date": "2003-04/2004-03",
+      "event": "奈良先端科学技術大学院大学（NAIST）情報科学研究科 博士前期課程に入学し、1年で短期修了",
+      "kind": "education",
+      "entities": [
+        "奈良先端科学技術大学院大学"
+      ],
+      "tags": [
+        "profile",
+        "cv"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html"
+      ],
+      "cosense_refs": [],
+      "verifiability": "external",
+      "notes": "一次ソース history-ja.html（「入学 → 短期修了」）。学位名は記載なし。"
+    },
+    {
+      "id": "2005-04-jsps-research-fellow",
+      "date": "2005-04/2007-03",
+      "event": "日本学術振興会 特別研究員（2005-04 DC2、博士取得後 2006-04 から PD。PD 期は 2006-05 から東京大学大学院 新領域創成科学研究科で受け入れ）",
+      "kind": "education",
+      "entities": [
+        "日本学術振興会",
+        "東京大学"
+      ],
+      "tags": [
+        "profile",
+        "cv"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html"
+      ],
+      "cosense_refs": [
+        "灘校土曜講座2021",
+        "情報科学若手の会2019"
+      ],
+      "verifiability": "external",
+      "notes": "DC2 と PD は同一採用の継続（Cosense 灘校土曜講座2021「学振特別研究員(2年間)」「博士課程修了、学振特別研究員が1年余ったので1年間ポスドク」）。"
+    },
+    {
+      "id": "2003-01-yamauchi-award-44",
+      "date": "2003-01",
+      "event": "情報処理学会 第44回プログラミング・シンポジウムで山内奨励賞を受賞",
+      "kind": "award",
+      "entities": [
+        "情報処理学会"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "award"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html",
+        "http://www.ipsj.or.jp/prosym/"
+      ],
+      "cosense_refs": [],
+      "verifiability": "external",
+      "notes": "対象発表は未確認。2011 年の受賞は前年の発表に対する表彰だった（2011-01-yamauchi-award-virtual-star）ので、開催回＝発表回とは限らない。"
+    },
+    {
+      "id": "2004-01-yamauchi-award-45",
+      "date": "2004-01",
+      "event": "情報処理学会 第45回プログラミング・シンポジウムで山内奨励賞を受賞",
+      "kind": "award",
+      "entities": [
+        "情報処理学会"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "award"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html",
+        "http://www.ipsj.or.jp/prosym/"
+      ],
+      "cosense_refs": [],
+      "verifiability": "external",
+      "notes": "対象発表は未確認（2003-01 の「ゲノム丸ごと可視化」発表の可能性があるが一次ソースで未確認）。"
+    },
+    {
+      "id": "2007-03-funai-young-researcher-award",
+      "date": "2007-03-28",
+      "event": "船井情報科学振興財団 IPSJ Digital Courier 船井若手奨励賞を受賞",
+      "kind": "award",
+      "entities": [
+        "船井情報科学振興財団",
+        "情報処理学会"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "award"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html"
+      ],
+      "cosense_refs": [
+        "Hatena2008-02-13"
+      ],
+      "verifiability": "external",
+      "notes": "日付は Hatena2008-02-13「受賞が平成19年3月28日付け」。対象論文は未確認。"
+    },
+    {
+      "id": "2009-06-tagboat-summer-award",
+      "date": "2009-06",
+      "event": "TAGBOAT SUMMER AWARD 2009 で作品「Virtual Star」（Python で SVG を出力して描いた数理的アート）が審査員特別賞《池内務賞》を受賞",
+      "kind": "award",
+      "entities": [
+        "TAGBOAT"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "award",
+        "art"
+      ],
+      "refs": [
+        "https://web.archive.org/web/20100823054152/https://www.tagboat.com/ngs/award/summer/2009/result.html"
+      ],
+      "cosense_refs": [
+        "Virtual Star",
+        "Hatena2009-06-26"
+      ],
+      "verifiability": "external",
+      "notes": ""
+    },
+    {
+      "id": "2009-10-asiagraph-excellent-works",
+      "date": "2009-10",
+      "event": "ASIAGRAPH 2009 CGアートギャラリー公募展示部門で「Virtual Star」改良版が優秀作品（Excellent works）に選出",
+      "kind": "award",
+      "entities": [
+        "ASIAGRAPH"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "award",
+        "art"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html"
+      ],
+      "cosense_refs": [
+        "Virtual Star",
+        "Hatena2009-10-09",
+        "ASIAGRAPH"
+      ],
+      "verifiability": "external",
+      "notes": "TAGBOAT 出展版のモチーフをリングが分かりやすいよう改良したもの（Hatena2009-10-09）。"
+    },
+    {
+      "id": "2011-01-yamauchi-award-virtual-star",
+      "date": "2011-01",
+      "event": "情報処理学会 第26回山内奨励賞を受賞（2010-01 第51回プログラミング・シンポジウムでの発表「Virtual Star — 数学と論理による美の追及」に対して、第52回で表彰）",
+      "kind": "award",
+      "entities": [
+        "情報処理学会",
+        "サイボウズ・ラボ"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "award",
+        "art"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html",
+        "https://ipsj.ixsq.nii.ac.jp/records/91455",
+        "https://cir.nii.ac.jp/crid/1050855522090941184"
+      ],
+      "cosense_refs": [
+        "Virtual Star - 数学と論理による美の追及"
+      ],
+      "verifiability": "external",
+      "notes": ""
+    },
+    {
+      "id": "2014-01-ip-management-skills-3rd",
+      "date": "2014-01",
+      "event": "国家資格 3級知的財産管理技能士に合格",
+      "kind": "credential",
+      "entities": [
+        "知的財産教育協会"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "credential",
+        "law"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html",
+        "https://nhiro.org/static/chizai.png"
+      ],
+      "cosense_refs": [
+        "Hatena2014-01-23"
+      ],
+      "verifiability": "external",
+      "notes": ""
+    },
+    {
+      "id": "2016-08-ip-management-skills-2nd",
+      "date": "2016-08",
+      "event": "国家資格 2級知的財産管理技能士を取得",
+      "kind": "credential",
+      "entities": [
+        "知的財産教育協会"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "credential",
+        "law"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html",
+        "https://nhiro.org/static/chizai2.jpg"
+      ],
+      "cosense_refs": [
+        "学び履歴",
+        "Hatena2016-11-27"
+      ],
+      "verifiability": "external",
+      "notes": "日付は history-ja.html の 2016-08。ブログ報告は 2016-11-27（「二級知的財産管理技能士になりました」）。"
+    },
+    {
+      "id": "2017-11-gpw-geister-ai-runner-up",
+      "date": "2017-11",
+      "event": "第22回ゲームプログラミングワークショップ（GPW-17）のガイスターAI大会で、POMCP ベースの AI により準優勝",
+      "kind": "award",
+      "entities": [
+        "ゲームプログラミングワークショップ"
+      ],
+      "tags": [
+        "profile",
+        "cv",
+        "award",
+        "game-ai"
+      ],
+      "refs": [
+        "https://nhiro.org/history-ja.html",
+        "https://nhiro.org/static/gpw_geister_ai.pdf"
+      ],
+      "cosense_refs": [
+        "ガイスターアルゴリズム解説"
+      ],
+      "verifiability": "external",
+      "notes": "大会の参加申込を逃しており、プログラムだけを送って対戦した（ガイスターアルゴリズム解説）。"
     }
   ]
 }

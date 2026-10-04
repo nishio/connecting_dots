@@ -1,0 +1,64 @@
+{
+  "$comment": "CV View。物語型 facet Story と違い、第三者が発行・認定した事実（学位・資格・受賞）と所属を種類別に並べる。flatness-is-view-resolution: 同じフラットプールから『何者か』の枠を出す。captions は検証済み補足のみ（繋ぎ目の解釈は書かない）。",
+  "schema_version": "0.1-pilot",
+  "id": "cv",
+  "title": "経歴・学位・資格・受賞",
+  "language": "ja",
+  "audience": [
+    "依頼主",
+    "採用・審査担当",
+    "一般"
+  ],
+  "purpose": "活動ログでは見えにくい『第三者が認めたこと』と『属した場所』を、出典付きで一覧できるようにする",
+  "author": "nishio",
+  "intro": "他の Story は「何をやってきたか」を物語として並べたものです。この View には、大学・学会・財団・国などの第三者が発行・認定した事実（学位・資格・受賞）と、所属した場所を種類ごとに集めました。各項目は出典に辿れます。",
+  "dots": [
+    "2000-04-kyoto-univ-entry",
+    "2003-04-naist-masters",
+    "2006-03-phd-science",
+    "2014-09-mot-degree",
+    "2018-04-seikei-civil-law-auditing",
+    "2005-04-jsps-research-fellow",
+    "2007-cybozu-labs-researcher",
+    "2015-2025-mitou-board-director",
+    "2015-2017-tokyo-metropolitan-univ-lecturer",
+    "2018-2024-titech-specially-appointed-assoc-prof",
+    "2003-super-creator-certification",
+    "2014-01-ip-management-skills-3rd",
+    "2016-08-ip-management-skills-2nd",
+    "2003-01-yamauchi-award-44",
+    "2004-01-yamauchi-award-45",
+    "2007-03-funai-young-researcher-award",
+    "2009-06-tagboat-summer-award",
+    "2009-10-asiagraph-excellent-works",
+    "2011-01-yamauchi-award-virtual-star",
+    "2017-11-gpw-geister-ai-runner-up"
+  ],
+  "captions": {
+    "2006-03-phd-science": "博士後期課程を2年で短期修了。学位記 PDF あり。",
+    "2018-04-seikei-civil-law-auditing": "単位取得のためではなく、講演を聞いて授業を受けたくなっての聴講。",
+    "2011-01-yamauchi-award-virtual-star": "TAGBOAT・ASIAGRAPH で受賞した作品 Virtual Star の数理を論文にしたもの。"
+  },
+  "sections": [
+    {
+      "title": "学歴・学位",
+      "from": "2000-04-kyoto-univ-entry",
+      "to": "2018-04-seikei-civil-law-auditing"
+    },
+    {
+      "title": "所属・職歴",
+      "from": "2005-04-jsps-research-fellow",
+      "to": "2018-2024-titech-specially-appointed-assoc-prof"
+    },
+    {
+      "title": "資格・認定",
+      "from": "2003-super-creator-certification",
+      "to": "2016-08-ip-management-skills-2nd"
+    },
+    {
+      "title": "受賞",
+      "from": "2003-01-yamauchi-award-44",
+      "to": "2017-11-gpw-geister-ai-runner-up"
+    }
+  ]
+}
