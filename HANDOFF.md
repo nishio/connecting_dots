@@ -1,10 +1,10 @@
 # ConnectingDots — 引き継ぎ文書（2026-08-01 更新）
 
-新しいコンテキストで作業を再開するための現在地メモ。設計の正典は別リポジトリ
-`/Users/nishio/connecting-dot-design`（LLM Wiki、非git）。本 repo は実装（git）。
+新しいコンテキストで作業を再開するための現在地メモ。設計の正典は別リポジトリの
+ConnectingDots の設計メモ（非公開。LLM Wiki、非git）。本 repo は実装（git）。
 
 ## 現在地（TL;DR）
-- **★第三者認定・所属の Dot 化＋CV View（2026-10-05、デプロイ済み）**: history-ja「受賞・資格など」節と学振などの所属を移行し、成蹊大学（聴講 2018-04／寄付講座登壇 2019-11-14）も追加して計 **97 Dot / 8 Story**。kind に `award`/`credential` を追加（スーパークリエータ・博士・MOT を credential に再分類）。新 Story `story-cv.json`（学歴・学位／所属・職歴／資格・認定／受賞）。設計: connecting-dot-design `decisions/third-party-attestation-and-cv-view.md`。nhiro.org に再配信済み（llms.txt は変更不要だった）。
+- **★第三者認定・所属の Dot 化＋CV View（2026-10-05、デプロイ済み）**: history-ja「受賞・資格など」節と学振などの所属を移行し、成蹊大学（聴講 2018-04／寄付講座登壇 2019-11-14）も追加して計 **97 Dot / 8 Story**。kind に `award`/`credential` を追加（スーパークリエータ・博士・MOT を credential に再分類）。新 Story `story-cv.json`（学歴・学位／所属・職歴／資格・認定／受賞）。設計: ConnectingDots の設計メモ（非公開）の `decisions/third-party-attestation-and-cv-view.md`。nhiro.org に再配信済み（llms.txt は変更不要だった）。
 - 設計は closed。`build.py` v0 が end-to-end で動作。
 - **★自己紹介 Dot の本移行 完了**（2026-08-01）。5 facet Story すべて Dot 化・Story 化済み: **highdim**(7)／**mentoring**(14)／**intellectual-production**(9)／**broadlistening**(8)／**plurality**(新規0=全再利用)。＋素経歴の孤児 Dot 3件。現在 **76 Dot / 7 Story**（facet 5本＋既存 Plurality 運用史 2本）、build 動作確認済み。やり方は下記「移行プレイブック」。
 - **フラットプールの実効**: テーマ間 Dot 共有 13件。plurality-facet は**新規 Dot ゼロ**で、既存 Dot 7件を『西尾個人の関与』という別 View（別 caption）で再編集しただけ＝flatness-is-view-resolution / relationships-as-edits の実証。Story A/C が『プロジェクト運用史 View』なら plurality-facet は『個人関与史 View』。
@@ -25,10 +25,10 @@
 
 ## リポジトリ / 置き場所
 - **`/Users/nishio/connecting_dots/`（本 repo, git）** = 実装＝中央ストア。`build.py` / `dots.json`（Plurality pilot 35件）/ `story-*.json` 2本 / `archive/prototype-2026-02/`（2月の旧プロトタイプ＝自己紹介 Dot の移行元）。`build/` は生成物（gitignore）。
-- **`/Users/nishio/connecting-dot-design/`（非git）** = 設計 wiki。`wiki/{concepts,decisions,architecture,use-cases}/` ＋ `open-questions.md` ＋ `overview.md` ＋ `log.md`。全ての設計決定はここに file back 済み。
+- **ConnectingDots の設計メモ（非公開、非git）** = 設計 wiki。`wiki/{concepts,decisions,architecture,use-cases}/` ＋ `open-questions.md` ＋ `overview.md` ＋ `log.md`。全ての設計決定はここに file back 済み。
 - **`/Users/nishio/entrypoint/`（git, nhiro.org / GitHub Pages）** = deploy 先。`docs/{broadlistening,plurality,intellectual-production,mentoring,highdim}/` に手書き facet Story 5本（＝最初の自己紹介 Story、移行の見本）。
 
-## 確定した設計決定（connecting-dot-design/wiki/ 参照）
+## 確定した設計決定（ConnectingDots の設計メモ（非公開）の wiki/ 参照）
 - **flatness-is-view-resolution** — ストアは AI 向けで忠実・自由・フラットでよい。人間が要求する「平坦で理解可能な形」は render 時に View が一つの高度にコミットして与える。**Dot と Story は固定層でなく相対的な役**、Dot粒度は出力の高度が決める。
 - **単一フラットプール** — 自己紹介 Dot と Plurality 史 Dot をドメインで分けず1プール。ドメインは `tags`／Story 所属で回収。可視性（public/private）だけは分ける。
 - **orphan-dot-discovery** — どの Story にも属さない孤児 Dot も一級市民で AI 発見可能に。発見インデックスは Story でなく **Dot コーパス `dots.json`** に張る。クロール面＝**Web 配信された静的成果物**。**配置（2026-08-01 確定）**: 一式は `nhiro.org/connecting_dots/` 配下（`dots.json`＋per-Dot URL＋`all-dots.html`＋`sitemap.xml`＋入口 index.html/en.html）、**`llms.txt` のみ root（`/llms.txt`）**で配下を指す。**canonical は nhiro.org/connecting_dots/dots.json**（deploy-topology の「canonical ホスト=nhiro.org」はサイト指定でパス移設と整合）。クライアント検索は作らない（AI が dots.json を取得してローカルで読む）。
@@ -75,7 +75,7 @@ Set B の文言には**繋ぎ目の捏造**が焼き込まれている。移行�
 - Scrapbox `考えを整理するツールの系譜`（Grouping→ReGroup→Movidea→Kozaneba）Story。`Grouping`/`Movidea` ページ新設、`Regroup` に系譜行。
 - Claude メモリ: `thought-tool-lineage.md`（系譜）。
 
-## 未決（connecting-dot-design/wiki/open-questions.md）
+## 未決（ConnectingDots の設計メモ（非公開）の wiki/open-questions.md）
 - 解決済: Q3(Inbox=candidates/*.jsonl) / Q5(all-dots) / Q11(deploy federated) / Q13+Q14(畳む vs 分割ルール) / Q18(分離スタイル・status不要)。
 - 未決: Q6(ビルドツール選定・現状 Python stdlib で足りている) / Q7(AI候補抽出フロー) / Q15(Story の entry_points/call_to_action) / Q16(prototype-first の重み付け)。
 
