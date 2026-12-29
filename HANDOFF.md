@@ -87,7 +87,7 @@ Set B の文言には**繋ぎ目の捏造**が焼き込まれている。移行�
 ### 再配信手順（dots.json / story を編集したら）
 ```
 cd /Users/nishio/connecting_dots
-rm -rf build && python3 build.py            # ★buildは掃除して作り直す(削除/改名Dotのstale HTML除去)
+python3 build.py                            # 成功したときだけ生成物を入れ替える(削除/改名Dot・Storyの古いHTMLも消える)
 D=/Users/nishio/entrypoint/docs
 rm -rf $D/connecting_dots
 cp -r build/connecting_dots $D/connecting_dots   # システム一式は /connecting_dots/ 配下（CD専有・上書き可）

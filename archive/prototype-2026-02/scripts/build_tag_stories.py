@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
@@ -76,18 +77,20 @@ def dump_json(path: Path, data: Dict[str, Any]) -> None:
 
 def get_sort_key(dot: Dict[str, Any]) -> tuple[int, int, int, str]:
     when = str(dot.get("when", ""))
-    years = [int(y) for y in re.findall(r"\d{4}", when)]
-    major_year = max(years) if years else 0
-
-    m = re.search(r"(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?", when)
-    month = 0
-    day = 0
-    if m:
-        month = int(m.group(2))
-        day = int(m.group(3) or 0)
-
     dot_id = str(dot.get("id", ""))
-    return (major_year, month, day, dot_id)
+    dates = []
+    # 年範囲の次の年を月日として消費せず、各端点を一組で解析する。
+    pattern = r"(?<!\d)(\d{4})(?:[-/](\d{1,2})(?!\d)(?:[-/](\d{1,2})(?!\d))?)?(?!\d)"
+    for match in re.finditer(pattern, when):
+        year, month, day = (int(part or 0) for part in match.groups())
+        try:
+            date(year, month if match.group(2) else 1, day if match.group(3) else 1)
+        except ValueError as error:
+            raise ValueError(f"Dot {dot_id!r}: invalid date in when {when!r}: {error}") from error
+        dates.append((year, month, day))
+    # 従来の最大年の方針を保ち、期間は新しい側の端点全体を使う。
+    # 月日が未指定なら従来どおり 0。日付がなければ (0, 0, 0)。
+    return (*max(dates, default=(0, 0, 0)), dot_id)
 
 
 def make_blocks(dot_ids: Iterable[str], section_title: str) -> List[Dict[str, Any]]:
