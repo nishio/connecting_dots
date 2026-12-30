@@ -18,6 +18,11 @@ import glob
 import html
 import json
 import os
+import re
+import shutil
+import sys
+import tempfile
+from urllib.parse import quote, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "build")
@@ -49,12 +54,45 @@ def page(title, body):
             f"<nav><a href='{PREFIX}/'>&larr; Connecting Dots System</a></nav>{body}</body></html>")
 
 
+def _validate_id(value, kind, location):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+        raise ValueError(
+            f"{location}: invalid {kind} id {value!r}; use only ASCII letters, digits, '_' and '-'"
+        )
+
+
+def _check_unique_id(value, kind, location, seen):
+    # 大小文字を区別しないファイルシステムでも同じ HTML を上書きしない。
+    key = value.casefold()
+    if key in seen:
+        first_id, first_location = seen[key]
+        raise ValueError(
+            f"{location}: duplicate {kind} id {value!r}; output conflicts with "
+            f"{first_id!r} at {first_location}"
+        )
+    seen[key] = (value, location)
+
+
 def load():
-    dots_doc = json.load(open(os.path.join(HERE, "dots.json")))
-    dots = {d["id"]: d for d in dots_doc["dots"]}
+    dots_path = os.path.join(HERE, "dots.json")
+    with open(dots_path, encoding="utf-8") as f:
+        dots_doc = json.load(f)
+    dots = {}
+    dot_locations = {}
+    for i, d in enumerate(dots_doc["dots"]):
+        location = f"{dots_path}:dots[{i}]"
+        _validate_id(d.get("id"), "Dot", location)
+        _check_unique_id(d["id"], "Dot", location, dot_locations)
+        dots[d["id"]] = d
     stories = []
+    story_locations = {}
     for p in sorted(glob.glob(os.path.join(HERE, "story-*.json"))):
-        stories.append(json.load(open(p)))
+        with open(p, encoding="utf-8") as f:
+            story = json.load(f)
+        _validate_id(story.get("id"), "Story", p)
+        _check_unique_id(story["id"], "Story", p, story_locations)
+        _section_map(story, p)
+        stories.append(story)
     return dots, stories
 
 
@@ -68,10 +106,21 @@ def reverse_lookup(dots, stories):
     return rev
 
 
+def _cosense_url(ref):
+    project, name = "nishio", ref
+    if isinstance(ref, str) and ref.startswith("/"):
+        project, separator, name = ref[1:].partition("/")
+        if not separator or not re.fullmatch(r"[A-Za-z0-9_-]+", project):
+            raise ValueError(f"Invalid Cosense reference {ref!r}; use a page name or /project/page")
+    if not isinstance(name, str) or not name or name in (".", ".."):
+        raise ValueError(f"Invalid Cosense page name in reference {ref!r}")
+    return f"https://scrapbox.io/{project}/{quote(name, safe='')}"
+
+
 def dot_block(d, rev, orphan_note=True):
     tags = "".join(f"<span>{esc(t)}</span>" for t in d.get("tags", []))
-    refs = "".join(f"<a href='{esc(r)}'>{esc(_short(r))}</a>" for r in d.get("refs", []))
-    cref = "".join(f"<a href='https://scrapbox.io/nishio/{esc(c)}'>[{esc(c)}]</a> " for c in d.get("cosense_refs", []))
+    refs = "".join(_source_ref(r, shorten=True) for r in d.get("refs", []))
+    cref = "".join(f"<a href='{esc(_cosense_url(c))}'>[{esc(c)}]</a> " for c in d.get("cosense_refs", []))
     is_orphan = not rev.get(d["id"])
     cls = "dot orphan" if (is_orphan and orphan_note) else "dot"
     onote = " <span class='meta'>（どの Story にも未収録＝孤児 Dot・発見可能）</span>" if (is_orphan and orphan_note) else ""
@@ -89,11 +138,94 @@ def _short(url):
     return url.replace("https://", "").replace("http://", "").split("/")[0]
 
 
+def _is_http_url(ref):
+    try:
+        url = urlsplit(ref)
+        # port の参照でも不正値（非数値・範囲外）を検出する。
+        url.port
+        return (url.scheme in ("http", "https") and bool(url.hostname)
+                and not any(c.isspace() for c in url.netloc)
+                and not any(ord(c) < 32 or ord(c) == 127 for c in ref))
+    except ValueError:
+        return False
+
+
+def _source_ref(ref, shorten=False):
+    if not _is_http_url(ref):
+        # 書誌やリンクにできない値も全文を残す。URL は推測しない。
+        return f"<span>{esc(ref)}</span> "
+    label = _short(ref) if shorten else ref
+    return f"<a href='{esc(ref)}'>{esc(label)}</a>"
+
+
+def _log(message):
+    # stdout の設定を変えず、表現できない文字だけ可逆なエスケープで出す。
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    print(message.encode(encoding, errors="backslashreplace").decode(encoding))
+
+
 def build():
     dots, stories = load()
     rev = reverse_lookup(dots, stories)
-    os.makedirs(os.path.join(SUBOUT, "dots"), exist_ok=True)
-    os.makedirs(os.path.join(SUBOUT, "stories"), exist_ok=True)
+    out = os.path.abspath(OUT)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    work = tempfile.mkdtemp(prefix=f".{os.path.basename(out)}-", dir=os.path.dirname(out))
+    staged = os.path.join(work, "new")
+    previous = os.path.join(work, "previous")
+    try:
+        if os.path.exists(out):
+            # 専有する生成物だけを作り直し、build/ 直下の他用途のファイルは保全する。
+            shutil.copytree(
+                out, staged, symlinks=True,
+                ignore=lambda path, names: {SUB, "llms.txt"} if path == out else set(),
+            )
+        else:
+            os.mkdir(staged)
+        _write_build(dots, stories, rev, staged,
+                     os.path.join(staged, os.path.relpath(SUBOUT, OUT)))
+        had_output = os.path.lexists(out)
+        if had_output:
+            os.replace(out, previous)
+        try:
+            os.replace(staged, out)
+        except BaseException as publish_error:
+            if had_output:
+                try:
+                    os.replace(previous, out)
+                except OSError as restore_error:
+                    raise RuntimeError(
+                        f"Could not publish {out} ({publish_error}) or restore it "
+                        f"({restore_error}); previous build kept at {previous}"
+                    ) from publish_error
+            raise
+        if had_output:
+            if os.path.islink(previous):
+                os.unlink(previous)
+            else:
+                shutil.rmtree(previous)
+    finally:
+        # 復旧にも失敗した場合、旧成果物を含む退避先を削除しない。
+        if not os.path.lexists(previous):
+            shutil.rmtree(work)
+
+    # サマリは成果物の切替に成功してから出す。
+    n_orphan = sum(1 for did in dots if not rev[did])
+    shared = sum(1 for did in dots if len(rev[did]) > 1)
+    _log(f"built -> {OUT}")
+    _log(f"  dots: {len(dots)}  (孤児={n_orphan}, 複数Story共有={shared})")
+    _log(f"  stories: {len(stories)}  ({', '.join(s['id'] for s in stories)})")
+    _log(f"  layout: {SUB}/(index.html, en.html, dots.json, all-dots.html, {len(dots)} dots/, {len(stories)} stories/, sitemap.xml) + /llms.txt")
+
+
+def _write_text(path, text):
+    # close 時の flush 失敗も呼出し元へ伝え、切替前に全ファイルを閉じる。
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def _write_build(dots, stories, rev, out, subout):
+    os.makedirs(os.path.join(subout, "dots"), exist_ok=True)
+    os.makedirs(os.path.join(subout, "stories"), exist_ok=True)
     urls = []
 
     # 1) per-Dot ページ（孤児含む全 Dot に安定 URL）
@@ -109,17 +241,17 @@ def build():
                 f"<p>entities: {esc('、'.join(d.get('entities',[])) or '—')}</p>"
                 f"<p class='tags'>{''.join(f'<span>{esc(t)}</span>' for t in d.get('tags',[]))}</p>"
                 f"<h2>出典</h2><p class='refs'>"
-                + "".join(f"<a href='{esc(r)}'>{esc(r)}</a><br>" for r in d.get("refs", []))
-                + "".join(f"<a href='https://scrapbox.io/nishio/{esc(c)}'>[{esc(c)}]</a><br>" for c in d.get("cosense_refs", []))
+                + "".join(_source_ref(r) + "<br>" for r in d.get("refs", []))
+                + "".join(f"<a href='{esc(_cosense_url(c))}'>[{esc(c)}]</a><br>" for c in d.get("cosense_refs", []))
                 + (f"" if (d.get("refs") or d.get("cosense_refs")) else "—")
                 + f"</p><h2>含まれる Story（逆引き・派生）</h2><p>{story_links}</p>")
-        open(os.path.join(SUBOUT, "dots", did + ".html"), "w").write(page(d.get("event", did), body))
+        _write_text(os.path.join(subout, "dots", did + ".html"), page(d.get("event", did), body))
         urls.append(f"{BASE_URL}/dots/{did}.html")
 
     # 2) Story ページ
     for s in stories:
         body = _render_story(s, dots, rev)
-        open(os.path.join(SUBOUT, "stories", s["id"] + ".html"), "w").write(page(s["title"], body))
+        _write_text(os.path.join(subout, "stories", s["id"] + ".html"), page(s["title"], body))
         urls.append(f"{BASE_URL}/stories/{s['id']}.html")
 
     # 3) all-dots（絞り込みなし・時系列・孤児明示）
@@ -128,7 +260,7 @@ def build():
     body = (f"<h1>All Dots</h1><p class='meta'>全 {len(dots)} Dot（絞り込みなし）。"
             f"うち孤児（どの Story にも未収録）{n_orphan} 件。これらも一級で発見可能。</p>"
             + "".join(dot_block(d, rev) for d in ordered))
-    open(os.path.join(SUBOUT, "all-dots.html"), "w").write(page("All Dots", body))
+    _write_text(os.path.join(subout, "all-dots.html"), page("All Dots", body))
     urls.append(f"{BASE_URL}/all-dots.html")
 
     # 4) dots.json（★AIクロールの一次面：フラット全 Dot ＋ 派生 in_stories ＋ url）
@@ -141,7 +273,7 @@ def build():
         "stories": [{"id": s["id"], "title": s["title"], "audience": s.get("audience"),
                      "dots": s["dots"], "url": f"{BASE_URL}/stories/{s['id']}.html"} for s in stories],
     }
-    open(os.path.join(SUBOUT, "dots.json"), "w").write(json.dumps(manifest, ensure_ascii=False, indent=2))
+    _write_text(os.path.join(subout, "dots.json"), json.dumps(manifest, ensure_ascii=False, indent=2))
 
     # 5) Connecting Dots System の index（ja / en）/ sitemap / llms.txt
     story_items = "".join(
@@ -189,9 +321,9 @@ def build():
                 f"<title>{esc(title)}</title><style>{CSS}</style></head><body>"
                 f"<nav><a href='{toggle_href}'>{esc(toggle_label)}</a></nav>{body}</body></html>")
 
-    open(os.path.join(SUBOUT, "index.html"), "w").write(
+    _write_text(os.path.join(subout, "index.html"),
         _landing("ja", "Connecting Dots System — 西尾泰和", "en.html", "English", ja_body))
-    open(os.path.join(SUBOUT, "en.html"), "w").write(
+    _write_text(os.path.join(subout, "en.html"),
         _landing("en", "Connecting Dots System — NISHIO Hirokazu", "index.html", "日本語", en_body))
     urls.append(f"{BASE_URL}/")
     urls.append(f"{BASE_URL}/en.html")
@@ -199,7 +331,7 @@ def build():
     sm = "<?xml version='1.0' encoding='UTF-8'?>\n<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>\n"
     sm += "".join(f"  <url><loc>{esc(u)}</loc></url>\n" for u in urls)
     sm += f"  <url><loc>{BASE_URL}/dots.json</loc></url>\n</urlset>\n"
-    open(os.path.join(SUBOUT, "sitemap.xml"), "w").write(sm)
+    _write_text(os.path.join(subout, "sitemap.xml"), sm)
 
     themes = "broadlistening / plurality / intellectual-production / mentoring / highdim"
     llms = (
@@ -220,14 +352,7 @@ def build():
         f"- sitemap: {BASE_URL}/sitemap.xml\n"
         "- 各 Dot に出典 URL が付く。本文は日本語。\n"
     )
-    open(os.path.join(OUT, "llms.txt"), "w").write(llms)
-
-    # サマリ
-    shared = sum(1 for did in dots if len(rev[did]) > 1)
-    print(f"built -> {OUT}")
-    print(f"  dots: {len(dots)}  (孤児={n_orphan}, 複数Story共有={shared})")
-    print(f"  stories: {len(stories)}  ({', '.join(s['id'] for s in stories)})")
-    print(f"  layout: {SUB}/(index.html, en.html, dots.json, all-dots.html, {len(dots)} dots/, {len(stories)} stories/, sitemap.xml) + /llms.txt")
+    _write_text(os.path.join(out, "llms.txt"), llms)
 
 
 def _story_title(stories, sid):
@@ -237,18 +362,38 @@ def _story_title(stories, sid):
     return sid
 
 
-def _render_story(s, dots, rev):
+def _section_map(s, location):
     # section の from/to を dots[] のインデックス範囲に写す
     order = s["dots"]
     pos = {did: i for i, did in enumerate(order)}
     sec_of = [None] * len(order)
-    for sec in s.get("sections", []):
+    owners = [None] * len(order)
+    for index, sec in enumerate(s.get("sections", [])):
+        where = f"{location}:sections[{index}]"
+        for key in ("from", "to", "title"):
+            if key not in sec:
+                raise KeyError(f"{where}: missing required field {key!r}")
         a, b = pos.get(sec["from"]), pos.get(sec["to"])
         if a is None or b is None:
-            continue
+            raise ValueError(
+                f"{where}: section endpoints {sec['from']!r}, {sec['to']!r} "
+                "must both occur in Story dots"
+            )
+        if a > b:
+            raise ValueError(f"{where}: from {sec['from']!r} occurs after to {sec['to']!r}")
         for i in range(a, b + 1):
-            if sec_of[i] is None:
-                sec_of[i] = sec["title"]
+            if owners[i] is not None:
+                raise ValueError(
+                    f"{where}: overlaps sections[{owners[i]}] at Dot {order[i]!r}"
+                )
+            owners[i] = index
+            sec_of[i] = sec["title"]
+    return sec_of
+
+
+def _render_story(s, dots, rev):
+    order = s["dots"]
+    sec_of = _section_map(s, f"Story {s['id']!r}")
     caps = s.get("captions", {})
     out = [f"<h1>{esc(s['title'])}</h1>",
            f"<p class='meta'>audience: {esc('、'.join(s.get('audience',[])))} ／ purpose: {esc(s.get('purpose',''))} ／ author: {esc(s.get('author',''))}</p>",
